@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaint #{{ complaint.id }} – CitizenFix{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <!-- Top Action & Breadcrumb Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <a href="{{ url_for('citizen.dashboard') if not current_user.is_officer else url_for('officer.dashboard') }}" class="text-decoration-none text-muted small">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+                </a>
+                <span class="text-muted small">&bull;</span>
+                <span class="badge bg-secondary font-monospace">Ticket #{{ complaint.id }}</span>
+            </div>
+            <h2 class="fw-bold text-dark mb-0">{{ complaint.title }}</h2>
+        </div>
+
+        <div class="mt-3 mt-md-0 d-flex gap-2">
+            <!-- Priority Badge -->
+            <span class="badge fs-6 
+                {% if complaint.priority == 'High' %}bg-danger{% elif complaint.priority == 'Medium' %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill px-3 py-2">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> {{ complaint.priority }} Priority
+            </span>
+
+            <!-- Status Badge -->
+            <span class="badge fs-6 
+                {% if complaint.status == 'Pending' %}bg-warning text-dark{% elif complaint.status == 'In Progress' %}bg-info text-dark{% elif complaint.status == 'Resolved' %}bg-success{% else %}bg-danger{% endif %} rounded-pill px-3 py-2">
+                <i class="fa-solid {% if complaint.status == 'Resolved' %}fa-circle-check{% elif complaint.status == 'In Progress' %}fa-screwdriver-wrench{% else %}fa-clock{% endif %} me-1"></i> {{ complaint.status }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Duplicate Alert Link Banner -->
+    {% if complaint.duplicate_of_id %}
+        <div class="alert alert-warning border-start border-4 border-warning shadow-sm rounded-3 p-3 mb-4 d-flex align-items-center">
+            <i class="fa-solid fa-copy text-warning fs-3 me-3"></i>
+            <div>
+                <h6 class="fw-bold text-dark mb-1">AI Duplicate Grouping Flagged</h6>
+                <div class="small text-secondary">
+                    This complaint was identified within 50m of active primary ticket 
+                    <a href="{{ url_for('citizen.complaint_detail', id=complaint.duplicate_of_id) }}" class="fw-bold text-primary text-decoration-none">#{{ complaint.duplicate_of_id }}</a>. 
+                    Status updates and resolution notes are synced to the primary ticket.
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        
+        <!-- Left Column: Details & Timeline -->
+        <div class="col-lg-7">
+            
+            <!-- Description Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="fa-solid fa-file-lines text-primary me-2"></i> Issue Summary & Category
+                </h5>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="text-muted fs-8 fw-semibold text-uppercase">Category</div>
+                            <div class="fw-bold text-dark fs-6">
+                                <i class="fa-solid fa-tag text-info me-1.5"></i> {{ complaint.category }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="text-muted fs-8 fw-semibold text-uppercase">Reported Date</div>
+                            <div class="fw-bold text-dark fs-6">
+                                <i class="fa-solid fa-calendar text-primary me-1.5"></i> {{ complaint.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="text-muted fs-8 fw-semibold text-uppercase mb-1">Detailed Description</div>
+                    <p class="text-dark bg-light p-3 rounded-3 mb-0" style="white-space: pre-line;">
+                        {{ complaint.description }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Resolution Evidence Card (If Resolved or Notes Exist) -->
+            {% if complaint.resolution_notes or complaint.resolution_image %}
+                <div class="card border-0 shadow-sm rounded-4 bg-success bg-opacity-10 border-start border-5 border-success p-4 mb-4">
+                    <h5 class="fw-bold text-success mb-3">
+                        <i class="fa-solid fa-shield-check me-2"></i> Officer Resolution Report
+                    </h5>
+                    
+                    {% if complaint.resolution_notes %}
+                        <div class="mb-3">
+                            <div class="text-muted small fw-semibold text-uppercase mb-1">Officer Notes:</div>
+                            <div class="p-3 bg-white rounded-3 shadow-sm text-dark">{{ complaint.resolution_notes }}</div>
+                        </div>
+                    {% endif %}
+
+                    {% if complaint.resolution_image %}
+                        <div>
+                            <div class="text-muted small fw-semibold text-uppercase mb-2">Resolution Proof Image:</div>
+                            <img src="{{ url_for('static', filename=complaint.resolution_image) }}" class="img-fluid rounded-3 shadow-sm border" style="max-height: 250px;" alt="Resolution Evidence">
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Interactive Status History Timeline -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">
+                    <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i> Resolution Timeline
+                </h5>
+
+                <div class="timeline ps-3 border-start border-2 border-primary position-relative ms-2">
+                    {% for item in complaint.history %}
+                        <div class="timeline-item position-relative mb-4 ms-3">
+                            <div class="timeline-badge position-absolute top-0 start-0 translate-middle rounded-circle 
+                                {% if item.status == 'Pending' %}bg-warning{% elif item.status == 'In Progress' %}bg-info{% elif item.status == 'Resolved' %}bg-success{% else %}bg-danger{% endif %} text-white d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                <i class="fa-solid {% if item.status == 'Resolved' %}fa-check{% elif item.status == 'In Progress' %}fa-wrench{% else %}fa-exclamation{% endif %} fs-8"></i>
+                            </div>
+
+                            <div class="card border-0 bg-light p-3 rounded-3 shadow-xs ms-2">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-dark">{{ item.status }}</span>
+                                    <span class="text-muted fs-8 font-monospace">
+                                        {{ item.timestamp.strftime('%b %d, %Y %I:%M %p') }}
+                                    </span>
+                                </div>
+                                <div class="text-secondary small">{{ item.note }}</div>
+                                {% if item.updater %}
+                                    <div class="text-muted fs-8 mt-1">
+                                        <i class="fa-solid fa-user-shield me-1"></i> Updated by {{ item.updater.name }} ({{ item.updater.role }})
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Citizen Feedback Rating Form (Show if resolved and current user is reporting citizen) -->
+            {% if complaint.status == 'Resolved' and not current_user.is_officer and complaint.user_id == current_user.id %}
+                <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                    <h5 class="fw-bold text-dark mb-3">
+                        <i class="fa-solid fa-star text-warning me-2"></i> Service Feedback & Rating
+                    </h5>
+
+                    {% if complaint.feedback %}
+                        <div class="p-3 bg-light rounded-3 text-center">
+                            <div class="text-warning fs-4 mb-1">
+                                {% for i in range(1, 6) %}
+                                    <i class="fa-solid fa-star {% if i <= complaint.feedback.rating %}text-warning{% else %}text-muted opacity-25{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <div class="fw-bold text-dark fs-6">{{ complaint.feedback.rating }} out of 5 Stars</div>
+                            {% if complaint.feedback.comment %}
+                                <p class="text-secondary small mt-2 mb-0">"{{ complaint.feedback.comment }}"</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('citizen.submit_feedback', id=complaint.id) }}">
+                            <div class="mb-3 text-center">
+                                <label class="form-label text-muted small mb-2">Rate municipal resolution quality:</label>
+                                <div class="star-rating d-flex justify-content-center gap-2 fs-3 text-warning">
+                                    <input type="radio" class="btn-check" name="rating" id="star5" value="5" required>
+                                    <label for="star5" class="cursor-pointer"><i class="fa-solid fa-star"></i></label>
+                                    
+                                    <input type="radio" class="btn-check" name="rating" id="star4" value="4">
+                                    <label for="star4" class="cursor-pointer"><i class="fa-solid fa-star"></i></label>
+                                    
+                                    <input type="radio" class="btn-check" name="rating" id="star3" value="3">
+                                    <label for="star3" class="cursor-pointer"><i class="fa-solid fa-star"></i></label>
+                                    
+                                    <input type="radio" class="btn-check" name="rating" id="star2" value="2">
+                                    <label for="star2" class="cursor-pointer"><i class="fa-solid fa-star"></i></label>
+                                    
+                                    <input type="radio" class="btn-check" name="rating" id="star1" value="1">
+                                    <label for="star1" class="cursor-pointer"><i class="fa-solid fa-star"></i></label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <textarea class="form-control rounded-3" name="comment" rows="2" placeholder="Add optional comments or suggestions for the municipal team..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-warning text-dark fw-bold w-100 rounded-pill shadow-sm">
+                                Submit Feedback
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Right Column: Media & Map Tag -->
+        <div class="col-lg-5">
+            
+            <!-- Issue Photo Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="fa-solid fa-image me-2 text-primary"></i> Uploaded Photo Evidence
+                </h5>
+
+                {% if complaint.image_path %}
+                    <img src="{{ url_for('static', filename=complaint.image_path) }}" class="img-fluid rounded-3 shadow-sm w-100 object-fit-cover" style="max-height: 350px;" alt="{{ complaint.category }}">
+                {% else %}
+                    <div class="bg-light p-5 rounded-3 text-center text-muted">
+                        <i class="fa-solid fa-image-slash fs-1 mb-2"></i>
+                        <div>No photo attached</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Map Location Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="fa-solid fa-map-pin me-2 text-danger"></i> Tagged Location
+                </h5>
+
+                <div id="detailMap" class="rounded-3 shadow-sm border mb-3" style="height: 250px; width: 100%;"
+                     data-lat="{{ complaint.latitude }}" data-lng="{{ complaint.longitude }}" data-title="{{ complaint.title }}">
+                </div>
+
+                <div class="small text-muted">
+                    <div class="fw-semibold text-dark mb-1">
+                        <i class="fa-solid fa-location-dot text-danger me-1"></i> {{ complaint.address or 'Map Coordinates' }}
+                    </div>
+                    <div class="font-monospace text-secondary fs-8">
+                        Lat: {{ complaint.latitude }}, Lng: {{ complaint.longitude }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.GOOGLE_MAPS_KEY = "{{ google_maps_key }}";
+</script>
+{% endblock %}

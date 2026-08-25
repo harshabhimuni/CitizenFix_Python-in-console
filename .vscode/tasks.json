@@ -1,0 +1,33 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. Run CitizenFix App",
+            "type": "shell",
+            "command": "python run.py",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "2. Seed Database",
+            "type": "shell",
+            "command": "python scripts/seed_officer.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "3. Train AI Priority Model",
+            "type": "shell",
+            "command": "python scripts/train_priority_model.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "4. Run Pytest Suite",
+            "type": "shell",
+            "command": "pytest",
+            "problemMatcher": []
+        }
+    ]
+}

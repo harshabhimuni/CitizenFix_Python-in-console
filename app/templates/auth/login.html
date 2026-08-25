@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Citizen Login Portal – CitizenFix{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center min-vh-75">
+        <div class="col-md-9 col-lg-6 col-xl-5">
+            
+            <!-- Glassmorphic Citizen Login Card -->
+            <div class="card glass-card-dark text-white border-0 rounded-4 overflow-hidden animate-fade-in-up border-start border-4 border-info">
+                
+                <!-- Card Header -->
+                <div class="card-header bg-transparent p-4 text-center border-0 pb-0">
+                    <div class="animate-float d-inline-block">
+                        <div class="bg-info bg-opacity-25 text-info rounded-circle d-inline-flex align-items-center justify-content-center shadow-lg mb-3 pulse-glow" style="width: 75px; height: 75px; border: 2px solid #06b6d4;">
+                            <i class="fa-solid fa-user-circle fs-1 text-info"></i>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center mb-1">
+                        <span class="badge bg-info text-dark font-monospace fw-bold me-2 px-2.5 py-1">CITIZEN PORTAL</span>
+                        <span class="badge bg-white bg-opacity-10 text-info fs-8 font-monospace"><i class="fa-solid fa-location-dot me-1"></i>CIVIC ISSUES</span>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-white">Citizen Login</h3>
+                    <p class="text-white-50 mb-0 small">Report civic issues, potholes & waste issues in your community</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    
+                    <!-- Quick Auto-Fill Demo Card for Citizen -->
+                    <div class="mb-4 p-3 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25 demo-account-tab active-tab" onclick="autoFillCitizen()">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="fw-bold text-info small"><i class="fa-solid fa-key me-1.5"></i> Auto-Fill Citizen Credentials:</div>
+                                <div class="text-white small font-monospace">citizen@example.com</div>
+                            </div>
+                            <span class="btn btn-sm btn-info text-dark fw-bold rounded-pill px-3 fs-8">Auto-Fill</span>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.login') }}" id="citizenLoginForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold text-white-75 small">Citizen Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark bg-opacity-50 border-secondary border-opacity-50 text-info"><i class="fa-solid fa-envelope"></i></span>
+                                <input type="email" class="form-control input-glass ps-3" id="email" name="email" placeholder="citizen@example.com" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="password" class="form-label fw-semibold text-white-75 small mb-0">Password</label>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark bg-opacity-50 border-secondary border-opacity-50 text-info"><i class="fa-solid fa-lock"></i></span>
+                                <input type="password" class="form-control input-glass ps-3" id="password" name="password" placeholder="Enter password" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 d-flex justify-content-between align-items-center">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input bg-white bg-opacity-10 border-secondary" id="remember" name="remember" checked>
+                                <label class="form-check-label text-white-50 small" for="remember">Remember me</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-gradient-primary w-100 py-3 rounded-3 fw-bold shadow-lg d-flex align-items-center justify-content-center fs-6">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i> Log In to Citizen Portal
+                        </button>
+                    </form>
+
+                    <!-- Dedicated Switch to Government Portal Box -->
+                    <div class="mt-4 pt-3 border-top border-white border-opacity-10 text-center">
+                        <div class="text-white-50 small mb-2"><i class="fa-solid fa-building-columns text-warning me-1"></i> Municipal Officer or Government Official?</div>
+                        <a href="{{ url_for('auth.officer_login') }}" class="btn btn-sm btn-outline-warning rounded-pill px-4 fw-bold hover-lift">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Access Government Officer Portal
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-white bg-opacity-5 p-3 text-center border-top border-white border-opacity-10">
+                    <span class="text-white-50 small">New citizen?</span>
+                    <a href="{{ url_for('auth.register') }}" class="fw-bold text-info ms-1 text-decoration-none hover-lift">Register Citizen Account</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function autoFillCitizen() {
+        document.getElementById('email').value = 'citizen@example.com';
+        document.getElementById('password').value = 'Citizen@123';
+    }
+</script>
+{% endblock %}

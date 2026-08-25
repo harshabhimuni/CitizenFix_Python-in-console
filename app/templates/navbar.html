@@ -1,0 +1,82 @@
+<nav class="navbar navbar-expand-lg navbar-dark glass-nav shadow-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center font-weight-bold" href="{{ url_for('citizen.dashboard') if current_user.is_authenticated and not current_user.is_officer else (url_for('officer.dashboard') if current_user.is_authenticated and current_user.is_officer else url_for('auth.login')) }}">
+            <div class="brand-icon me-2 d-flex align-items-center justify-content-center bg-gradient-primary text-white rounded-circle shadow pulse-glow" style="width: 40px; height: 40px;">
+                <i class="fa-solid fa-city fs-5 text-info"></i>
+            </div>
+            <div>
+                <span class="fs-4 fw-bold tracking-tight text-white">Citizen<span class="text-info">Fix</span></span>
+                <span class="d-none d-md-inline-block ms-2 badge bg-white bg-opacity-10 text-info fs-7 font-monospace fw-normal">AI Platform</span>
+            </div>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_officer %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-medium px-3 me-1 rounded hover-lift" href="{{ url_for('officer.dashboard') }}">
+                                <i class="fa-solid fa-gauge-high me-1 text-warning"></i> Officer Command Center
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50 fw-medium px-3 me-1 rounded hover-lift" href="{{ url_for('officer.analytics') }}">
+                                <i class="fa-solid fa-chart-line me-1 text-info"></i> Analytics & Velocity
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-medium px-3 me-1 rounded hover-lift" href="{{ url_for('citizen.dashboard') }}">
+                                <i class="fa-solid fa-list-check me-1 text-primary"></i> My Complaints
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-medium px-3 me-1 rounded bg-info bg-opacity-25 hover-lift" href="{{ url_for('citizen.submit_complaint') }}">
+                                <i class="fa-solid fa-circle-plus me-1 text-info"></i> Report Civic Issue
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-white d-flex align-items-center bg-white bg-opacity-10 rounded-pill px-3 py-1.5 shadow-sm" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid {% if current_user.is_officer %}fa-user-shield text-warning{% else %}fa-user-circle text-info{% endif %} me-2 fs-5"></i>
+                            <span class="fw-semibold me-1">{{ current_user.name }}</span>
+                            <span class="badge {% if current_user.is_officer %}bg-warning text-dark{% else %}bg-info text-dark{% endif %} text-uppercase fs-8 ms-1">{{ current_user.role }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2 glass-card-dark" aria-labelledby="userDropdown">
+                            <li class="dropdown-header text-white-50 small">Logged in as</li>
+                            <li class="dropdown-item-text fw-bold text-white text-truncate" style="max-width: 200px;">{{ current_user.email }}</li>
+                            <li><hr class="dropdown-divider border-white border-opacity-10"></li>
+                            <li>
+                                <a class="dropdown-item text-danger d-flex align-items-center" href="{{ url_for('auth.logout') }}">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i> Log Out
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <!-- Citizen Login Link -->
+                    <li class="nav-item">
+                        <a class="btn btn-outline-info rounded-pill px-3 fw-medium" href="{{ url_for('auth.login') }}">
+                            <i class="fa-solid fa-user me-1"></i> Citizen Login
+                        </a>
+                    </li>
+                    <!-- Government Officer Secure Login Link -->
+                    <li class="nav-item">
+                        <a class="btn btn-warning text-dark fw-bold rounded-pill px-3 shadow-sm hover-lift" href="{{ url_for('auth.officer_login') }}">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Government Login
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

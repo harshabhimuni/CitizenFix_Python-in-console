@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Officer Command Center – CitizenFix{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <!-- Officer Banner Header -->
+    <div class="card border-0 rounded-4 glass-card-dark text-white shadow-lg mb-4 p-4 position-relative overflow-hidden animate-fade-in-up">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-warning text-dark me-2 px-3 py-1 rounded-pill"><i class="fa-solid fa-user-shield me-1"></i> Municipal Officer Command Center</span>
+                    <span class="text-white-50 small"><i class="fa-solid fa-building-columns me-1"></i> Department of Civic Infrastructure</span>
+                </div>
+                <h2 class="fw-bold text-white mb-2">Issue Tracking & Routing Dashboard</h2>
+                <p class="text-white-75 mb-0 fs-6">
+                    Manage AI-prioritized complaints, investigate duplicate clusters, and record resolution progress.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 d-flex flex-wrap justify-content-lg-end gap-2">
+                {% if kpi.duplicates > 0 %}
+                    <form method="POST" action="{{ url_for('officer.remove_duplicates') }}" onsubmit="return confirm('Are you sure you want to permanently remove all {{ kpi.duplicates }} present duplicate complaint items?');">
+                        <button type="submit" class="btn btn-danger text-white fw-bold rounded-pill shadow-sm px-3 py-2 hover-lift">
+                            <i class="fa-solid fa-trash-can me-1"></i> Remove Duplicate Items ({{ kpi.duplicates }})
+                        </button>
+                    </form>
+                {% endif %}
+                <a href="{{ url_for('officer.analytics') }}" class="btn btn-outline-warning text-warning fw-bold rounded-pill shadow-sm px-4 py-2 hover-lift">
+                    <i class="fa-solid fa-chart-pie me-2"></i> View Analytics & Velocity
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Total Registered</div>
+                        <div class="fs-3 fw-bold text-dark">{{ kpi.total }}</div>
+                    </div>
+                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3">
+                        <i class="fa-solid fa-boxes-stacked fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Pending Action</div>
+                        <div class="fs-3 fw-bold text-warning">{{ kpi.pending }}</div>
+                    </div>
+                    <div class="rounded-circle bg-warning bg-opacity-10 text-warning p-3">
+                        <i class="fa-solid fa-clock-rotate-left fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">High Priority Active</div>
+                        <div class="fs-3 fw-bold text-danger">{{ kpi.high_priority }}</div>
+                    </div>
+                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-3">
+                        <i class="fa-solid fa-triangle-exclamation fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Duplicate Clusters</div>
+                        <div class="fs-3 fw-bold text-info">{{ kpi.duplicates }}</div>
+                    </div>
+                    <div class="rounded-circle bg-info bg-opacity-10 text-info p-3">
+                        <i class="fa-solid fa-layer-group fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & View Controls -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+        <div class="row align-items-center g-3">
+            
+            <div class="col-md-9">
+                <form method="GET" action="{{ url_for('officer.dashboard') }}" class="row g-2 align-items-center">
+                    <div class="col-sm-3">
+                        <select name="status" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
+                            <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+                            <option value="Pending" {% if current_status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if current_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if current_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            <option value="Rejected" {% if current_status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <select name="category" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
+                            <option value="all" {% if current_category == 'all' %}selected{% endif %}>All Categories</option>
+                            <option value="Pothole" {% if current_category == 'Pothole' %}selected{% endif %}>Pothole</option>
+                            <option value="Garbage" {% if current_category == 'Garbage' %}selected{% endif %}>Garbage</option>
+                            <option value="Water Leak" {% if current_category == 'Water Leak' %}selected{% endif %}>Water Leak</option>
+                            <option value="Broken Streetlight" {% if current_category == 'Broken Streetlight' %}selected{% endif %}>Broken Streetlight</option>
+                            <option value="Stray Animal" {% if current_category == 'Stray Animal' %}selected{% endif %}>Stray Animal</option>
+                            <option value="Other" {% if current_category == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <select name="priority" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
+                            <option value="all" {% if current_priority == 'all' %}selected{% endif %}>All Priorities</option>
+                            <option value="High" {% if current_priority == 'High' %}selected{% endif %}>🔴 High Priority</option>
+                            <option value="Medium" {% if current_priority == 'Medium' %}selected{% endif %}>🟡 Medium Priority</option>
+                            <option value="Low" {% if current_priority == 'Low' %}selected{% endif %}>🔵 Low Priority</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <select name="duplicates" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
+                            <option value="all" {% if current_duplicates == 'all' %}selected{% endif %}>All Complaint Items</option>
+                            <option value="exclude" {% if current_duplicates == 'exclude' %}selected{% endif %}>Hide Duplicate Items</option>
+                            <option value="only" {% if current_duplicates == 'only' %}selected{% endif %}>Show Duplicates Only</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tab View Mode Toggle -->
+            <div class="col-md-3 text-md-end">
+                <div class="btn-group rounded-pill p-1 bg-light border" role="group" id="viewToggle">
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 active" id="btnTableView">
+                        <i class="fa-solid fa-table me-1"></i> Data Table
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnMapView">
+                        <i class="fa-solid fa-map-marked-alt me-1"></i> GIS Map
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 1. DATA TABLE VIEW -->
+    <div id="tableViewSection">
+        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary small text-uppercase fw-bold border-bottom">
+                        <tr>
+                            <th class="ps-4">Ticket #</th>
+                            <th>Category</th>
+                            <th>AI Priority</th>
+                            <th>Status</th>
+                            <th>Location / Address</th>
+                            <th>Submitted By</th>
+                            <th>Date</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if complaints %}
+                            {% for complaint in complaints %}
+                                <tr {% if complaint.duplicate_of_id %}class="table-warning bg-opacity-10"{% endif %}>
+                                    <td class="ps-4 fw-bold text-dark">
+                                        #{{ complaint.id }}
+                                        {% if complaint.duplicate_of_id %}
+                                            <span class="badge bg-warning text-dark fs-8 ms-1" data-bs-toggle="tooltip" title="Duplicate of Ticket #{{ complaint.duplicate_of_id }}">
+                                                <i class="fa-solid fa-copy"></i> Dup #{{ complaint.duplicate_of_id }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-pill">
+                                            <i class="fa-solid fa-tag me-1 text-primary"></i> {{ complaint.category }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if complaint.priority == 'High' %}bg-danger{% elif complaint.priority == 'Medium' %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill">
+                                            {{ complaint.priority }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if complaint.status == 'Pending' %}bg-warning text-dark{% elif complaint.status == 'In Progress' %}bg-info text-dark{% elif complaint.status == 'Resolved' %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                                            {{ complaint.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="text-truncate small text-dark" style="max-width: 200px;">
+                                            <i class="fa-solid fa-location-dot text-danger me-1"></i> {{ complaint.address or 'Location coordinates' }}
+                                        </div>
+                                    </td>
+                                    <td class="small">
+                                        <div class="fw-semibold text-dark">{{ complaint.author.name }}</div>
+                                        <div class="text-muted fs-8">{{ complaint.author.email }}</div>
+                                    </td>
+                                    <td class="small text-muted font-monospace">
+                                        {{ complaint.created_at.strftime('%Y-%m-%d') }}
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="{{ url_for('officer.complaint_detail', id=complaint.id) }}" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold">
+                                                Manage <i class="fa-solid fa-gear ms-1"></i>
+                                            </a>
+                                            <form method="POST" action="{{ url_for('officer.delete_complaint', id=complaint.id) }}" class="d-inline" onsubmit="return confirm('Delete Complaint Ticket #{{ complaint.id }} permanently?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-1.5" title="Delete Ticket">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-folder-open fs-1 mb-2 d-block"></i>
+                                    No complaints match the selected filter criteria.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. GIS INTERACTIVE MAP VIEW -->
+    <div id="mapViewSection" class="d-none">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-map text-danger me-2"></i> City GIS Incident Map</h5>
+                <div class="d-flex gap-3 small">
+                    <span><i class="fa-solid fa-circle text-danger me-1"></i> High Priority</span>
+                    <span><i class="fa-solid fa-circle text-warning me-1"></i> Medium Priority</span>
+                    <span><i class="fa-solid fa-circle text-info me-1"></i> Low Priority</span>
+                </div>
+            </div>
+            
+            <div id="officerDashboardMap" class="rounded-3 shadow-sm border" style="height: 520px; width: 100%;"></div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.GOOGLE_MAPS_KEY = "{{ google_maps_key }}";
+</script>
+{% endblock %}
