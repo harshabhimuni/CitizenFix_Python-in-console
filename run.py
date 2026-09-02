@@ -1,9 +1,20 @@
-import os
-from app import create_app
+"""
+CitizenFix Launcher
+Launches the CitizenFix Web Server (http.server) by default.
 
-app = create_app()
+To run Web Frontend UI:
+    python server.py  (or python run.py)
 
-if __name__ == '__main__':
-    # Default local development port 5000
-    port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port, debug=True)
+To run Terminal CLI Console:
+    python main.py
+"""
+
+import sys
+from server import run_server
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--cli":
+        import main
+        main.main()
+    else:
+        run_server()

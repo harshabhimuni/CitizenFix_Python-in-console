@@ -1,148 +1,131 @@
-# CitizenFix – Civic Issue Intelligence Platform 🏙️🤖
+# CitizenFix – Civic Issue Intelligence Platform 🏙️🌐
 
-**CitizenFix** is an AI-powered municipal complaint management and civic issue intelligence system. It empowers citizens to report urban infrastructure problems (such as potholes, uncollected garbage, water leaks, broken streetlights, and stray animals) by uploading photos and tagging GPS coordinates on an interactive map.
-
-The platform utilizes AI to auto-classify issue categories from photos, detect duplicate reports within proximity radii (~50m), predict resolution priority (High/Medium/Low) via Scikit-Learn models, and route tickets to a municipal officer command center equipped with GIS mapping and Chart.js analytics.
+**CitizenFix** is a lightweight, full-stack civic issue management web application built using **Standard Python**, **Basic SQLite (Raw SQL)**, and a **Modern Responsive Frontend** (`index.html`).
 
 ---
 
-## 🚀 Quick Demo Setup Instructions
+## 🚀 Quick Setup & How to Run
 
-### 1. Prerequisites
-- **Python 3.11+**
-- Git & Virtual Environment support
+Open your PowerShell / Command Prompt terminal in the project directory and run:
 
-### 2. Create Virtual Environment & Install Dependencies
-
-```bash
-# Clone or navigate to project workspace
-cd citizenfix
-
-# Create virtual environment
-python -m venv venv
-
-# Activate virtual environment
-# On Windows:
-venv\Scripts\activate
-# On macOS/Linux:
-source venv/bin/activate
-
-# Install required packages
-pip install -r requirements.txt
-```
-
-### 3. Environment Variables Setup
-Copy the example environment file:
-```bash
-cp .env.example .env
-```
-Ensure your `.env` contains:
-```env
-SECRET_KEY=citizenfix-secret-key-change-in-production-2026
-DATABASE_URL=sqlite:///instance/citizenfix.db
-GOOGLE_MAPS_API_KEY=YOUR_GOOGLE_MAPS_API_KEY
-FLASK_ENV=development
-```
-> **Note on Maps**: If `GOOGLE_MAPS_API_KEY` is left as default placeholder, CitizenFix automatically degrades to an interactive **OpenStreetMap / Leaflet.js** map picker and GIS view with zero configuration needed!
-
-### 4. Train AI Model & Seed Default Database
-Run the priority model trainer and database seed script to populate default accounts and 5 sample complaints:
-
-```bash
-# Train Scikit-Learn Priority Prediction Model
-python scripts/train_priority_model.py
-
-# Seed default officer, citizen, and sample complaints
-python scripts/seed_officer.py
-```
-
-### 5. Run the Application
-```bash
-flask run
+```powershell
+python server.py
 # OR
 python run.py
 ```
-Open your browser and navigate to: **`http://127.0.0.1:5000`**
+
+Then open your web browser and navigate to:
+👉 **`http://localhost:8000`**
 
 ---
 
+## 🔑 Demo Login Credentials
 
+The application automatically initializes default demo accounts:
 
-## 🔑 Demo Account Credentials
-
-| User Role | Email | Password | Role Description |
+| User Role | Email | Password | Web UI Capabilities |
 |---|---|---|---|
-| **Municipal Officer** | `officer@city.gov` | `Officer@123` | Accesses GIS Command Center, filters complaints, updates status & resolution photos, views Chart.js analytics |
-| **Citizen** | `citizen@example.com` | `Citizen@123` | Submits new complaints with photo/GPS, views personal timeline, submits 5-star resolution ratings |
+| **Municipal Officer** | `officer@city.gov` | `Officer@123` | View complaint queue, filter by status, update issue status to *Resolved* with resolution notes, and view aggregate stats. |
+| **Citizen** | `citizen@example.com` | `Citizen@123` | Submit civic complaints (Pothole, Water Leak, Streetlight, etc.), track complaint status, and rate resolved complaints. |
 
 ---
 
-## 🧪 Running Unit Tests
+## 🎨 Background Image & UI Styling Code (`index.html`)
 
-Run the Pytest test suite covering Auth, Complaint CRUD, and AI modules:
-```bash
-pytest
+The frontend uses an AI-generated smart city background image (`city_background.jpg`) with a dark overlay to maintain visual clarity and contrast:
+
+```css
+body {
+    background-color: var(--bg-dark);
+    background-image:
+        linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)),
+        url('city_background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
 ```
-To view verbose test output:
-```bash
-pytest -v
+
+---
+
+## 💻 Core Code Structure & Implementation
+
+### 1. Web Server (`server.py`)
+Built using Python standard library (`http.server` & `json`):
+
+```python
+import http.server
+import json
+import urllib.parse
+import database
+
+class CitizenFixRequestHandler(http.server.BaseHTTPRequestHandler):
+    def send_json(self, data, status=200):
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(json.dumps(data).encode('utf-8'))
+
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path in ['/', '/index.html']:
+            self.send_file('index.html')
+            return
+        elif parsed.path == '/api/complaints':
+            data = database.get_all_complaints()
+            self.send_json({"success": True, "complaints": data})
 ```
 
 ---
 
-## 🧠 AI/ML Module Specifications (`app/ai/`)
+### 2. SQLite Database Manager (`database.py`)
+Executes raw SQL queries with standard `sqlite3`:
 
-1. **Image Classification (`classify.py`)**:
-   - Analyzes uploaded photo features using visual color histograms, texture signatures, and brightness contrast heuristics with MobileNetV2 interface fallback.
-2. **Duplicate Complaint Detection (`duplicate_detect.py`)**:
-   - Calculates **Haversine geo-distance** between GPS coordinates.
-   - Computes perceptual image hashes (**ImageHash dhash/phash**) to compare photo similarity.
-   - Flags reports as duplicates if submitted within 50m of an open active issue in the same category.
-3. **Priority Prediction (`priority_predict.py`)**:
-   - **Scikit-Learn Random Forest Classifier** trained on synthetic civic data using category weight, description NLP keyword severity signals (*danger, flooding, accident, urgent*), and duplicate cluster counts.
+```sql
+-- 1. Create Complaints Table
+CREATE TABLE IF NOT EXISTS complaints (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    category TEXT NOT NULL,
+    description TEXT NOT NULL,
+    location TEXT NOT NULL,
+    priority TEXT NOT NULL DEFAULT 'Medium',
+    status TEXT NOT NULL DEFAULT 'Pending',
+    resolution_notes TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
+-- 2. Fetch Complaints with Citizen Information
+SELECT c.id, c.category, c.description, c.location, c.priority, c.status, 
+       c.resolution_notes, c.created_at, u.name as citizen_name
+FROM complaints c 
+JOIN users u ON c.user_id = u.id
+ORDER BY c.id DESC;
+```
 
 ---
 
-## 📐 Software Development Life Cycle (SDLC) Mapping
-
-| SDLC Phase | Application Implementation Mapping |
-|---|---|
-| **1. Planning** | Identified municipal complaint bottlenecks, manual ticket routing delays, and duplicate ticket spam. Designed AI-assisted auto-routing architecture. |
-| **2. Requirements** | Defined functional requirements for Citizen role (photo/GPS submission, tracking, rating) and Officer role (GIS dashboard, priority queue, status updates, analytics). |
-| **3. Design** | Created modular Flask Blueprint structure, SQLAlchemy ORM data models (`User`, `Complaint`, `StatusHistory`, `Feedback`), clean REST/JSON APIs, and Bootstrap 5 responsive UI. |
-| **4. Development** | Developed backend in Python 3.11, built AI modules (`classify`, `duplicate_detect`, `priority_predict`), integrated Leaflet/Google Maps API, and implemented Chart.js velocity graphs. |
-| **5. Testing** | Implemented automated Pytest suite (`test_auth`, `test_complaints`, `test_ai_modules`) ensuring code coverage across authentication, duplicate geo-fencing, and priority scoring. |
-| **6. Deployment** | Configured environment variable isolation via `python-dotenv`, Flask app factory pattern, and SQLite/SQLAlchemy connection string abstraction for effortless MySQL/PostgreSQL migration. |
-| **7. Maintenance** | Modularized AI interfaces and seed scripts allowing straightforward model fine-tuning with real municipal complaint data in future iterations. |
+### 3. Pure HTML / Client-Side Edition (Alternative)
+To run the application **without Python or SQLite**:
+- Refactor `index.html` JavaScript `fetch()` endpoints to use browser `localStorage`.
+- Open `index.html` directly in any web browser without running `server.py`.
 
 ---
 
-## 📁 Project Directory Structure
+## 📁 Core Project Files
 
 ```
-citizenfix/
-├── app/
-│   ├── __init__.py          # Flask application factory
-│   ├── models.py            # SQLAlchemy database models
-│   ├── ai/
-│   │   ├── classify.py      # Image classification engine
-│   │   ├── duplicate_detect.py # Perceptual hash + Haversine geo check
-│   │   └── priority_predict.py # Scikit-Learn priority model
-│   ├── routes/
-│   │   ├── auth.py          # Auth routes (Login, Register, Logout)
-│   │   ├── citizen.py       # Citizen workflow routes
-│   │   ├── officer.py       # Municipal officer routes & analytics
-│   │   └── api.py           # Live AJAX AI endpoints
-│   ├── templates/            # Jinja2 templates (Bootstrap 5)
-│   └── static/               # CSS, JS (Maps, Chart.js), Uploads
-├── scripts/
-│   ├── seed_officer.py      # Data seeding script
-│   └── train_priority_model.py # Priority model trainer
-├── tests/                   # Pytest test suite
-├── .env.example
-├── .env
-├── config.py
-├── requirements.txt
-├── run.py
-└── README.md
+projecttt/
+├── index.html                           # Responsive Web Frontend (HTML5/CSS3/JS)
+├── city_background.jpg                  # Futuristic Smart City Background Image
+├── server.py                            # Python BaseHTTPRequestHandler Web Server
+├── database.py                          # SQLite Database Operations & Raw SQL
+├── run.py                               # Launcher script
+├── generate_documentation_pdf.py        # PDF Documentation Generator
+└── CitizenFix_Project_Documentation.pdf # PDF Report Document
 ```
