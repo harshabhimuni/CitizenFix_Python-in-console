@@ -151,7 +151,7 @@ while True:
                         else:
                             status_icon = "✅"
 
-                        print(f"\n -------------------------------------------------------------")
+                        print("\n -------------------------------------------------------------")
                         print(f" Ticket #{c['id']} [{c['category'].upper()}] - Priority: {c['priority']}")
                         print(f" Status: {status_icon} {c['status']}")
                         print(f" Location: {c['location']}")
@@ -159,7 +159,7 @@ while True:
                         print(f" Details:  {c['description']}")
                         if c['resolution_notes'] != "":
                             print(f" 📝 Officer Note: {c['resolution_notes']}")
-                        print(f" -------------------------------------------------------------")
+                        print(" -------------------------------------------------------------")
 
             # --- SUB-OPTION 1.3: BACK TO MAIN MENU ---
             elif cit_choice == '3':
@@ -218,7 +218,7 @@ while True:
                             else:
                                 status_icon = "✅"
 
-                            print(f"\n -------------------------------------------------------------")
+                            print("\n -------------------------------------------------------------")
                             print(f" Ticket #{c['id']} [{c['category'].upper()}] - Priority: {c['priority']}")
                             print(f" Status: {status_icon} {c['status']}")
                             print(f" Location: {c['location']}")
@@ -226,7 +226,7 @@ while True:
                             print(f" Details:  {c['description']}")
                             if c['resolution_notes'] != "":
                                 print(f" 📝 Officer Note: {c['resolution_notes']}")
-                            print(f" -------------------------------------------------------------")
+                            print(" -------------------------------------------------------------")
 
                     if count == 0:
                         print("No complaints found for this status.")
